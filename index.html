@@ -6,23 +6,35 @@
   <title>LLM Pipeline Explorer</title>
   <script src="https://cdn.plot.ly/plotly-4.3.0.min.js" charset="utf-8"></script>
   <style>
-    /* // WHAT THIS DOES: Gives the page a calm, readable light theme that fits different screen sizes. */
+    /* // WHAT THIS DOES: Sets the page colors and typography for a clear, friendly learning tool. */
     :root {
       color-scheme: light;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: #172033;
-      background: #f4f7fb;
+      color: #17243b;
+      background: #f3f6fc;
       font-synthesis: none;
       text-rendering: optimizeLegibility;
+      --ink: #17243b;
+      --muted: #64748b;
+      --line: #dce5f1;
+      --blue: #315fce;
+      --blue-dark: #244ba9;
+      --teal: #46d3c4;
+      --purple: #7658d6;
     }
 
     * {
       box-sizing: border-box;
     }
 
+    /* // WHAT THIS DOES: Adds a soft colorful backdrop and keeps the content centered and easy to scan. */
     body {
       margin: 0;
-      padding: 48px 24px 64px;
+      padding: 36px 24px 64px;
+      background:
+        radial-gradient(circle at 8% 2%, rgb(91 145 236 / 13%), transparent 25rem),
+        radial-gradient(circle at 95% 16%, rgb(129 93 214 / 9%), transparent 25rem),
+        #f3f6fc;
     }
 
     .page {
@@ -30,35 +42,125 @@
       margin: 0 auto;
     }
 
+    /* // WHAT THIS DOES: Makes the page title and a short explanation feel like a welcoming app header. */
     .page-header {
-      margin-bottom: 32px;
-      text-align: center;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 24px;
+      padding: 32px 36px;
+      border: 1px solid rgb(255 255 255 / 14%);
+      border-radius: 22px;
+      background: linear-gradient(118deg, #172b50 0%, #243e70 58%, #31538e 100%);
+      box-shadow: 0 18px 42px rgb(25 48 88 / 18%);
+      color: #fff;
+      text-align: left;
+    }
+
+    .page-header::after {
+      position: absolute;
+      top: -110px;
+      right: -40px;
+      width: 310px;
+      height: 310px;
+      border: 1px solid rgb(255 255 255 / 12%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgb(70 211 196 / 18%), transparent 68%);
+      content: "";
+      pointer-events: none;
+    }
+
+    .hero-kicker {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 12px;
+      color: #b8c9e8;
+      font-size: 0.76rem;
+      font-weight: 750;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .hero-kicker::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 0 4px rgb(70 211 196 / 15%);
+      content: "";
+    }
+
+    .hero-description {
+      max-width: 620px;
+      margin: 12px 0 0;
+      color: #d5e0f3;
+      font-size: 1rem;
+      line-height: 1.6;
     }
 
     h1 {
       margin: 0;
-      color: #182746;
-      font-size: clamp(2rem, 5vw, 2.75rem);
+      color: #fff;
+      font-size: clamp(2rem, 5vw, 3rem);
       letter-spacing: -0.045em;
       line-height: 1.15;
     }
 
+    /* // WHAT THIS DOES: Gives each main learning area a clear, raised card with a colored accent. */
     .panel {
       margin-top: 24px;
-      padding: 28px;
-      border: 1px solid #dfe6f0;
-      border-radius: 16px;
+      padding: 28px 30px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
       background: #fff;
-      box-shadow: 0 8px 24px rgb(27 49 84 / 5%);
+      box-shadow: 0 12px 34px rgb(31 55 91 / 7%);
+    }
+
+    .panel::before {
+      display: block;
+      height: 4px;
+      margin: -28px -30px 24px;
+      border-radius: 18px 18px 0 0;
+      background: linear-gradient(90deg, #4a78e0, #52cbbf 68%, #b8e9df);
+      content: "";
     }
 
     h2 {
-      margin: 0 0 24px;
-      color: #1d3155;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 22px;
+      color: var(--ink);
       font-size: 1.4rem;
       letter-spacing: -0.02em;
     }
 
+    h2::before {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 12px;
+      background: #e8efff;
+      color: var(--blue);
+      content: "";
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    #tokenizer-heading::before {
+      content: "01";
+    }
+
+    #embeddings-heading::before {
+      background: #eee9ff;
+      color: var(--purple);
+      content: "02";
+    }
+
+    /* // WHAT THIS DOES: Makes labels and text entry areas easy to read and focus. */
     .field {
       display: block;
       margin-bottom: 20px;
@@ -67,55 +169,70 @@
     .field-label {
       display: block;
       margin-bottom: 8px;
-      color: #293a58;
-      font-size: 0.94rem;
-      font-weight: 650;
+      color: #34445e;
+      font-size: 0.9rem;
+      font-weight: 700;
     }
 
     textarea {
       display: block;
       width: 100%;
       min-height: 148px;
-      padding: 12px 14px;
+      padding: 13px 15px;
       resize: vertical;
-      border: 1px solid #cbd5e3;
-      border-radius: 9px;
-      background: #fbfcfe;
+      border: 1px solid #d4deeb;
+      border-radius: 11px;
+      background: #f9fbfe;
       color: #263650;
       font: inherit;
-      font-size: 0.94rem;
-      line-height: 1.55;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+    }
+
+    textarea:hover {
+      border-color: #b8c8dd;
+      background: #fff;
     }
 
     textarea:focus-visible,
     button:focus-visible,
     input:focus-visible {
-      outline: 3px solid #a9c5ff;
+      outline: 3px solid rgb(73 120 224 / 30%);
       outline-offset: 2px;
     }
 
     .sentence-input {
-      min-height: 76px;
+      min-height: 82px;
     }
 
-    /* // WHAT THIS DOES: Keeps the vocabulary results readable and scrollable when there are many words. */
+    /* // WHAT THIS DOES: Separates the vocabulary controls and makes the table comfortable to scan. */
     .vocabulary-results {
       margin: 24px 0;
+      padding: 18px;
+      border: 1px solid #e3eaf5;
+      border-radius: 14px;
+      background: #fbfcff;
     }
 
     .vocabulary-results h3 {
       margin: 0 0 8px;
-      color: #1d3155;
+      color: var(--ink);
       font-size: 1.08rem;
     }
 
     /* // WHAT THIS DOES: Lets learners keep a smaller number of the most frequent vocabulary words. */
     .vocabulary-controls {
       margin: 16px 0 20px;
+      padding: 14px 16px;
+      border: 1px solid #e0e9f8;
+      border-radius: 12px;
+      background: #f3f7ff;
     }
 
     .vocabulary-controls label {
       margin-bottom: 10px;
+      color: #30476c;
     }
 
     .vocabulary-controls input {
@@ -126,15 +243,16 @@
 
     .vocabulary-size {
       margin: 0 0 12px;
-      color: #52627b;
+      color: var(--muted);
       font-size: 0.92rem;
     }
 
     .table-scroll {
       max-height: 320px;
       overflow: auto;
-      border: 1px solid #dfe6f0;
-      border-radius: 9px;
+      border: 1px solid #e0e7f0;
+      border-radius: 11px;
+      background: #fff;
     }
 
     table {
@@ -145,41 +263,55 @@
 
     th,
     td {
-      padding: 9px 12px;
-      border-bottom: 1px solid #e8edf4;
+      padding: 10px 13px;
+      border-bottom: 1px solid #edf1f7;
     }
 
     th {
       position: sticky;
       top: 0;
-      background: #f2f5fa;
-      color: #293a58;
-      font-size: 0.88rem;
+      background: #edf3ff;
+      color: #344b72;
+      font-size: 0.82rem;
+      font-weight: 750;
+      letter-spacing: 0.02em;
     }
 
     td {
-      color: #34445e;
-      font-size: 0.92rem;
+      color: #3b4b63;
+      font-size: 0.88rem;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fafcff;
+    }
+
+    tbody tr:hover {
+      background: #f0f5ff;
     }
 
     tbody tr:last-child td {
       border-bottom: 0;
     }
 
-    /* // WHAT THIS DOES: Shows each token in its own colored box with the ID underneath. */
+    /* // WHAT THIS DOES: Uses soft surfaces and colors to make token chips and stats easy to distinguish. */
     .tokenize-results {
       margin-top: 24px;
+      padding: 18px;
+      border: 1px solid #e0e9f8;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #f7faff, #fbfaff);
     }
 
     .tokenize-results h3 {
       margin: 0 0 8px;
-      color: #1d3155;
+      color: var(--ink);
       font-size: 1.08rem;
     }
 
     .tokenizer-note {
       margin: 0 0 16px;
-      color: #52627b;
+      color: var(--muted);
       font-size: 0.92rem;
     }
 
@@ -199,6 +331,10 @@
 
     .token-stats p {
       margin: 0;
+      padding: 8px 11px;
+      border: 1px solid #e3eaf5;
+      border-radius: 9px;
+      background: #fff;
       color: #34445e;
       font-size: 0.92rem;
     }
@@ -218,11 +354,12 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
-      padding: 7px 10px;
+      padding: 7px 11px;
       border: 1px solid hsl(var(--token-hue) 55% 68%);
-      border-radius: 9px;
-      background: hsl(var(--token-hue) 75% 91%);
+      border-radius: 11px;
+      background: hsl(var(--token-hue) 75% 93%);
       color: #263650;
+      box-shadow: 0 3px 8px rgb(27 49 84 / 5%);
     }
 
     .token-chip-word {
@@ -231,72 +368,112 @@
     }
 
     .token-chip-id {
-      color: #52627b;
+      color: #64748b;
       font-size: 0.72rem;
     }
 
+    /* // WHAT THIS DOES: Makes buttons look clickable and clearly shows when work is in progress. */
     button {
-      min-height: 42px;
-      padding: 10px 16px;
+      min-height: 44px;
+      padding: 10px 18px;
       border: 0;
-      border-radius: 8px;
-      background: #315fce;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3e6fd6, #315fce);
       color: #fff;
       font: inherit;
-      font-size: 0.94rem;
-      font-weight: 650;
+      font-size: 0.9rem;
+      font-weight: 750;
       cursor: pointer;
+      box-shadow: 0 5px 12px rgb(49 95 206 / 18%);
+      transition: background 150ms ease, box-shadow 150ms ease, transform 150ms ease;
     }
 
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, #315fce, #244ba9);
+      box-shadow: 0 8px 16px rgb(49 95 206 / 24%);
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: 0.68;
+    }
+
+    /* // WHAT THIS DOES: Groups embedding choices in a soft panel and highlights the selected option. */
     .radio-options {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px 24px;
-      margin: 0 0 20px;
-      padding: 0;
+      gap: 10px;
+      margin: 0 0 18px;
+      padding: 12px;
       border: 0;
+      border-radius: 13px;
+      background: #f5f6fc;
     }
 
     .radio-option {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      color: #293a58;
-      font-size: 0.94rem;
+      gap: 9px;
+      padding: 10px 13px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      color: #394b67;
+      font-size: 0.9rem;
+      font-weight: 650;
       cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+
+    .radio-option:hover {
+      background: #fff;
+      border-color: #dfe5f1;
     }
 
     .radio-option input {
       width: 16px;
       height: 16px;
       margin: 0;
-      accent-color: #315fce;
+      accent-color: var(--blue);
     }
 
+    .radio-option:has(input:checked) {
+      border-color: #cddafa;
+      background: #eaf0ff;
+      color: #244ba9;
+    }
+
+    /* // WHAT THIS DOES: Keeps the chart, messages, and sentence comparisons visually connected. */
     .chart-area {
       min-height: 520px;
-      margin-top: 20px;
-      border: 1px solid #dfe6f0;
-      border-radius: 12px;
-      background-color: #fbfcfe;
+      margin-top: 18px;
+      border: 1px solid #e0e7f0;
+      border-radius: 14px;
+      background:
+        linear-gradient(#fbfcff, #fbfcff) padding-box,
+        linear-gradient(135deg, #dce7fa, #d9eee9) border-box;
     }
 
-    /* // WHAT THIS DOES: Shows helpful messages when a chart cannot be plotted. */
     .embedding-status {
-      margin: 0 0 12px;
-      color: #52627b;
-      font-size: 0.92rem;
-      font-weight: 600;
+      margin: 12px 0;
+      padding: 11px 14px;
+      border: 1px solid #d7e5ff;
+      border-left: 4px solid #5781df;
+      border-radius: 9px;
+      background: #f1f6ff;
+      color: #34527f;
+      font-size: 0.88rem;
+      font-weight: 650;
     }
 
     /* // WHAT THIS DOES: Styles the table that lists the most similar sentence pairs. */
     .closest-pairs-results {
-      margin-top: 24px;
+      margin-top: 22px;
     }
 
     .closest-pairs-results h3 {
       margin: 0 0 12px;
-      color: #1d3155;
+      color: var(--ink);
       font-size: 1.08rem;
     }
 
@@ -304,22 +481,26 @@
     .own-input-panel {
       margin-top: 24px;
       padding-top: 24px;
-      border-top: 1px solid #e8edf4;
+      border-top: 1px solid #e4eaf3;
     }
 
     .own-input-panel h3 {
       margin: 0 0 12px;
-      color: #1d3155;
+      color: var(--ink);
       font-size: 1.08rem;
     }
 
     .own-input-results {
       margin-top: 20px;
+      padding: 16px;
+      border: 1px solid #e3eaf5;
+      border-radius: 13px;
+      background: #fbfcff;
     }
 
     .own-input-results h4 {
       margin: 18px 0 10px;
-      color: #293a58;
+      color: #344b72;
       font-size: 0.98rem;
     }
 
@@ -327,8 +508,9 @@
       display: block;
       padding: 10px 12px;
       overflow-wrap: anywhere;
-      border-radius: 8px;
-      background: #f2f5fa;
+      border: 1px solid #e0e7f0;
+      border-radius: 9px;
+      background: #f2f6fc;
       color: #34445e;
       font-size: 0.88rem;
     }
@@ -337,6 +519,8 @@
       margin: 0;
       padding-left: 22px;
       color: #34445e;
+      font-size: 0.9rem;
+      line-height: 1.5;
     }
 
     .own-nearest-list li {
@@ -345,11 +529,44 @@
 
     @media (max-width: 600px) {
       body {
-        padding: 32px 16px 48px;
+        padding: 20px 14px 40px;
+      }
+
+      .page-header {
+        padding: 26px 22px;
+        border-radius: 17px;
       }
 
       .panel {
         padding: 22px 18px;
+        border-radius: 15px;
+      }
+
+      .panel::before {
+        margin: -22px -18px 20px;
+        border-radius: 15px 15px 0 0;
+      }
+
+      .radio-options {
+        padding: 8px;
+      }
+
+      .radio-option {
+        padding: 9px 10px;
+      }
+
+      th,
+      td {
+        padding: 9px 10px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
       }
     }
   </style>
@@ -358,7 +575,9 @@
   <div class="page">
     <!-- // WHAT THIS DOES: Shows the name of the teaching page at the top. -->
     <header class="page-header">
+      <p class="hero-kicker">Interactive learning lab</p>
       <h1>LLM Pipeline Explorer</h1>
+      <p class="hero-description">Follow text as it becomes tokens, embeddings, and sentence relationships.</p>
     </header>
 
     <main>
